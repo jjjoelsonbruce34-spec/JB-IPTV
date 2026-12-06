@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JM IPTV</title>
+    <link rel="icon" type="image/png" href="jm-iptv-icon.png">
+    <style>
+        :root{
+            --fundo: #050505;
+            --cartao: #121212;
+            --texto: #FFFFFF;
+            --dourado: #D4AF37;
+        }
+        *{
+            margin:0;
+            padding:0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body{
+            background-color: var(--fundo);
+            color: var(--texto);
+        }
+        header{
+            padding:20px;
+            text-align:center;
+            border-bottom: 2px solid var(--dourado);
+        }
+        h1{
+            color: var(--dourado);
+        }
+        .container{
+            padding:20px;
+        }
+        .caixa{
+            background-color: var(--cartao);
+            padding:16px;
+            border-radius:12px;
+            margin-bottom:16px;
+            border:1px solid var(--dourado);
+        }
+        button{
+            width:100%;
+            padding:12px;
+            margin-top:10px;
+            background-color: var(--dourado);
+            color:black;
+            border:none;
+            border-radius:8px;
+            font-weight:bold;
+        }
+        input{
+            width:100%;
+            padding:12px;
+            margin-top:8px;
+            border-radius:8px;
+        }
+        #termo{
+            display:block;
+        }
+        #menuPrincipal{
+            display:none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>JM IPTV</h1>
+    </header>
+
+    <div class="container">
+        <!-- TELA DE TERMO DE USO -->
+        <div id="termo" class="caixa">
+            <h2>TERMO DE USO</h2>
+            <p>Este aplicativo é apenas um reprodutor de playlists que você deve ter permissão válida do seu provedor. Nós não fornecemos nenhum conteúdo e você é responsável por todas as listas e servidores que adicionar.</p>
+            <button onclick="aceitarTermo()">ACEITAR</button>
+        </div>
+
+        <!-- MENU PRINCIPAL -->
+        <div id="menuPrincipal">
+            <div class="caixa">
+                <h3>Adicionar Nova Lista</h3>
+                <input type="text" id="linkLista" placeholder="Cole sua lista M3U ou dados Xtream">
+                <button onclick="carregarLista()">CARREGAR SERVIDOR</button>
+            </div>
+
+            <div class="caixa">
+                <h3>QR Code para pareamento</h3>
+                <p>Escaneie esse código para configurar rapidamente em outro aparelho</p>
+                <div id="qrcode"></div>
+            </div>
+
+            <div class="caixa">
+                <h3>MENU</h3>
+                <button>LIVE TV</button>
+                <button>FILMES</button>
+                <button>SÉRIES</button>
+                <button>FAVORITOS</button>
+                <button>CONFIGURAÇÕES</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function aceitarTermo(){
+            document.getElementById('termo').style.display = 'none';
+            document.getElementById('menuPrincipal').style.display = 'block';
+        }
+        function carregarLista(){
+            alert("Lista salva! Ainda falta finalizar a leitura completa da playlist com a IA!");
+        }
+    </script>
+</body>
+</html>

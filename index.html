@@ -1,114 +1,48 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JM IPTV</title>
-    <link rel="icon" type="image/png" href="jm-iptv-icon.png">
+    <title>JB IPTV</title>
     <style>
-        :root{
-            --fundo: #050505;
-            --cartao: #121212;
-            --texto: #FFFFFF;
-            --dourado: #D4AF37;
-        }
-        *{
-            margin:0;
-            padding:0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-        body{
-            background-color: var(--fundo);
-            color: var(--texto);
-        }
-        header{
-            padding:20px;
-            text-align:center;
-            border-bottom: 2px solid var(--dourado);
-        }
-        h1{
-            color: var(--dourado);
-        }
-        .container{
-            padding:20px;
-        }
-        .caixa{
-            background-color: var(--cartao);
-            padding:16px;
-            border-radius:12px;
-            margin-bottom:16px;
-            border:1px solid var(--dourado);
-        }
-        button{
-            width:100%;
-            padding:12px;
-            margin-top:10px;
-            background-color: var(--dourado);
-            color:black;
-            border:none;
-            border-radius:8px;
-            font-weight:bold;
-        }
-        input{
-            width:100%;
-            padding:12px;
-            margin-top:8px;
-            border-radius:8px;
-        }
-        #termo{
-            display:block;
-        }
-        #menuPrincipal{
-            display:none;
-        }
+        * {margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
+        body {background:#000; color:#fff; padding:20px;}
+        h1 {text-align:center; margin:30px 0;}
+        input {width:100%; padding:15px; margin:10px 0; font-size:16px;}
+        button {width:100%; padding:15px; background:#222; color:white; border:none; font-size:18px; margin-top:10px;}
+        #mensagem {margin-top:20px; text-align:center; font-size:17px;}
     </style>
 </head>
 <body>
-    <header>
-        <h1>JM IPTV</h1>
-    </header>
-
-    <div class="container">
-        <!-- TELA DE TERMO DE USO -->
-        <div id="termo" class="caixa">
-            <h2>TERMO DE USO</h2>
-            <p>Este aplicativo é apenas um reprodutor de playlists que você deve ter permissão válida do seu provedor. Nós não fornecemos nenhum conteúdo e você é responsável por todas as listas e servidores que adicionar.</p>
-            <button onclick="aceitarTermo()">ACEITAR</button>
-        </div>
-
-        <!-- MENU PRINCIPAL -->
-        <div id="menuPrincipal">
-            <div class="caixa">
-                <h3>Adicionar Nova Lista</h3>
-                <input type="text" id="linkLista" placeholder="Cole sua lista M3U ou dados Xtream">
-                <button onclick="carregarLista()">CARREGAR SERVIDOR</button>
-            </div>
-
-            <div class="caixa">
-                <h3>QR Code para pareamento</h3>
-                <p>Escaneie esse código para configurar rapidamente em outro aparelho</p>
-                <div id="qrcode"></div>
-            </div>
-
-            <div class="caixa">
-                <h3>MENU</h3>
-                <button>LIVE TV</button>
-                <button>FILMES</button>
-                <button>SÉRIES</button>
-                <button>FAVORITOS</button>
-                <button>CONFIGURAÇÕES</button>
-            </div>
-        </div>
-    </div>
-
+    <h1>JB IPTV</h1>
+    <input type="text" id="linkLista" placeholder="Cole aqui o link da sua lista M3U">
+    <button onclick="carregarLista()">Carregar Lista</button>
+    <div id="mensagem"></div>
     <script>
-        function aceitarTermo(){
-            document.getElementById('termo').style.display = 'none';
-            document.getElementById('menuPrincipal').style.display = 'block';
-        }
-        function carregarLista(){
-            alert("Lista salva! Ainda falta finalizar a leitura completa da playlist com a IA!");
+        async function carregarLista(){
+            const link = document.getElementById("linkLista").value.trim();
+            const msg = document.getElementById("mensagem");
+            if(!link){
+                msg.innerText = "❌ Digite o link da lista!";
+                return;
+            }
+            msg.innerText = "⏳ Tentando ler a lista...";
+            try{
+                const resposta = await fetch(link);
+                if(!resposta.ok){
+                    msg.innerText = "⚠️ O servidor da lista respondeu com erro!";
+                    return;
+                }
+                const textoLista = await resposta.text();
+                if(textoLista.includes("#EXTM3U")){
+                    msg.innerText = "✅ LISTA M3U ENCONTRADA! Agora vamos separar os canais!";
+                }else{
+                    msg.innerText = "✅ Conseguiu baixar o arquivo, mas não tem o marcador #EXTM3U!";
+                }
+            }catch(erro){
+                msg.innerText = "❌ ERRO: Provavelmente bloqueio de CORS do provedor da lista!";
+            }
         }
     </script>
 </body>

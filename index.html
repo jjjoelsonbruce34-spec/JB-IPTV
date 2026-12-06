@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JB IPTV</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 16px;
+        }
+        h1, h2, h3 {
+            text-align: center;
+            margin: 20px 0;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            font-size: 16px;
+            background-color: #1a1a1a;
+            color: white;
+            border: 1px solid #333333;
+            border-radius: 12px;
+        }
+        .botaoPrincipal {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #222222, #333333);
+            color: white;
+            border: none;
+            font-size: 19px;
+            margin-top: 12px;
+            border-radius: 16px;
+            box-shadow: 0px 4px 12px rgba(255,255,255,0.08);
+        }
+        .botaoPrincipal:active{
+            transform: scale(0.97);
+        }
+        #mensagem {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+        .gridMenu{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap:16px;
+            margin-top:30px;
+        }
+        .cartaoMenu{
+            background: linear-gradient(135deg, #181818, #2b2b2b);
+            padding:35px 10px;
+            border-radius:20px;
+            text-align:center;
+            box-shadow: 0px 5px 15px rgba(255,255,255,0.06);
+            font-size:19px;
+        }
+        .gridConteudo{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap:12px;
+            margin-top:20px;
+        }
+        .cartaoItem{
+            background-color:#141414;
+            border-radius:14px;
+            overflow:hidden;
+            text-align:center;
+            padding-bottom:12px;
+        }
+        .imagemFake{
+            width:100%;
+            height:140px;
+            background-color:#2c2c2c;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:40px;
+        }
+        .tituloItem{
+            padding:8px 5px;
+            font-size:14px;
+        }
+        .esconder {
+            display:none;
+        }
+
+        .layoutDuasColunas{
+            display:flex;
+            gap:12px;
+            height:75vh;
+            margin-top:20px;
+        }
+        .menuLadoEsquerdo{
+            width:35%;
+            overflow-y: auto;
+            background-color:#121212;
+            border-radius:12px;
+            padding:12px;
+        }
+        .conteudoLadoDireito{
+            width:65%;
+            overflow-y: auto;
+            background-color:#080808;
+            border-radius:12px;
+            padding:12px;
+        }
+        .itemCategoria{
+            padding:14px;
+            margin:8px 0;
+            background-color:#222222;
+            border-radius:8px;
+        }
+        .itemCategoria.selecionado{
+            background-color:#3a3a3a;
+        }
+        .caixaSeparada{
+            background-color:#111111;
+            padding:18px;
+            border-radius:14px;
+            margin:20px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- TELA INICIAL -->
+    <div id="telaInicial">
+        <h1>JB IPTV</h1>
+
+        <div class="caixaSeparada">
+            <h3>🔗 LISTA M3U</h3>
+            <input type="text" id="linkM3U" placeholder="Cole a URL completa da sua lista M3U">
+        </div>
+
+        <div class="caixaSeparada">
+            <h3>🔐 XTREAM CODES</h3>
+            <input type="text" id="xtreamUsuario" placeholder="Usuário Xtream Codes">
+            <input type="text" id="xtreamSenha" placeholder="Senha Xtream Codes">
+            <input type="text" id="xtreamUrl" placeholder="URL do servidor Xtream">
+        </div>
+
+        <button class="botaoPrincipal" onclick="carregarLista()">Carregar minha lista</button>
+        <div id="mensagem"></div>
+    </div>
+
+    <!-- TELA PRINCIPAL DEPOIS DE LOGAR -->
+    <div id="telaPrincipal" class="esconder">
+        <h1>JB IPTV</h1>
+        <h2>MENU PRINCIPAL</h2>
+        <div class="gridMenu">
+            <div class="cartaoMenu" onclick="abrirTvAoVivo()">📺<br>TV AO VIVO</div>
+            <div class="cartaoMenu" onclick="abrirFilmes()">🎬<br>FILMES</div>
+            <div class="cartaoMenu" onclick="abrirSeries()">📽️<br>SÉRIES</div>
+            <div class="cartaoMenu" onclick="sair()">🚪<br>Sair</div>
+        </div>
+    </div>
+
+    <!-- TELA TV AO VIVO COM DUAS COLUNAS, ROLAGEM INDEPENDENTE -->
+    <div id="telaTvAoVivo" class="esconder">
+        <h1>TV AO VIVO</h1>
+        <button class="botaoPrincipal" onclick="voltarMenu()">⬅️ Voltar ao menu principal</button>
+        <div class="layoutDuasColunas">
+            <div class="menuLadoEsquerdo">
+                <div class="itemCategoria selecionado" onclick="mostrarGrupo('todos')">TODOS OS CANAIS</div>
+                <div class="itemCategoria" onclick="mostrarGrupo('globo')">GLOBO</div>
+                <div class="itemCategoria" onclick="mostrarGrupo('esporte')">ESPORTE</div>
+                <div class="itemCategoria" onclick="mostrarGrupo('noticias')">NOTÍCIAS</div>
+            </div>
+            <div class="conteudoLadoDireito" id="areaConteudo">
+                <h3>TODOS OS CANAIS</h3>
+                <div class="gridConteudo">
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Globo 1</div></div>
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Globo 2</div></div>
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Esporte</div></div>
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Notícias</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA FILMES -->
+    <div id="telaFilmes" class="esconder">
+        <h1>FILMES</h1>
+        <button class="botaoPrincipal" onclick="voltarMenu()">⬅️ Voltar ao menu principal</button>
+        <div class="gridConteudo" style="margin-top:25px;">
+            <div class="cartaoItem"><div class="imagemFake">🎬</div><div class="tituloItem">Filme Aventura</div></div>
+            <div class="cartaoItem"><div class="imagemFake">🎬</div><div class="tituloItem">Filme Terror</div></div>
+            <div class="cartaoItem"><div class="imagemFake">🎬</div><div class="tituloItem">Filme Comédia</div></div>
+            <div class="cartaoItem"><div class="imagemFake">🎬</div><div class="tituloItem">Filme Ação</div></div>
+        </div>
+    </div>
+
+    <!-- TELA SÉRIES -->
+    <div id="telaSeries" class="esconder">
+        <h1>SÉRIES</h1>
+        <button class="botaoPrincipal" onclick="voltarMenu()">⬅️ Voltar ao menu principal</button>
+        <div class="gridConteudo" style="margin-top:25px;">
+            <div class="cartaoItem"><div class="imagemFake">📽️</div><div class="tituloItem">Série Suspense</div></div>
+            <div class="cartaoItem"><div class="imagemFake">📽️</div><div class="tituloItem">Série Romance</div></div>
+            <div class="cartaoItem"><div class="imagemFake">📽️</div><div class="tituloItem">Série Policial</div></div>
+            <div class="cartaoItem"><div class="imagemFake">📽️</div><div class="tituloItem">Série Ficção</div></div>
+        </div>
+    </div>
+
+    <script>
+        function carregarLista(){
+            const msg = document.getElementById("mensagem");
+            const linkM3U = document.getElementById("linkM3U").value.trim();
+            const usuario = document.getElementById("xtreamUsuario").value.trim();
+            const senha = document.getElementById("xtreamSenha").value.trim();
+            const urlXtream = document.getElementById("xtreamUrl").value.trim();
+
+            if(linkM3U || (usuario && senha && urlXtream)){
+                msg.innerText = "✅ Entrando...";
+                document.getElementById("telaInicial").classList.add("esconder");
+                document.getElementById("telaPrincipal").classList.remove("esconder");
+            }else{
+                msg.innerText = "❌ Preencha pelo menos a lista M3U ou todos os dados do Xtream Codes!";
+            }
+        }
+
+        function mostrarGrupo(grupo){
+            const area = document.getElementById("areaConteudo");
+            if(grupo === "globo"){
+                area.innerHTML = `<h3>CANAIS GLOBO</h3>
+                <div class="gridConteudo">
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Globo 1</div></div>
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Globo 2</div></div>
+                </div>`;
+            }else if(grupo === "esporte"){
+                area.innerHTML = `<h3>CANAIS ESPORTE</h3>
+                <div class="gridConteudo">
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Esporte</div></div>
+                </div>`;
+            }else if(grupo === "noticias"){
+                area.innerHTML = `<h3>CANAIS NOTÍCIAS</h3>
+                <div class="gridConteudo">
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Notícias</div></div>
+                </div>`;
+            }else{
+                area.innerHTML = `<h3>TODOS OS CANAIS</h3>
+                <div class="gridConteudo">
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Globo 1</div></div>
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Globo 2</div></div>
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Esporte</div></div>
+                    <div class="cartaoItem"><div class="imagemFake">📺</div><div class="tituloItem">Canal Notícias</div></div>
+                </div>`;
+            }
+        }
+
+        function abrirTvAoVivo(){
+            document.getElementById("telaPrincipal").classList.add("esconder");
+            document.getElementById("telaTvAoVivo").classList.remove("esconder");
+        }
+        function abrirFilmes(){
+            document.getElementById("telaPrincipal").classList.add("esconder");
+            document.getElementById("telaFilmes").classList.remove("esconder");
+        }
+        function abrirSeries(){
+            document.getElementById("telaPrincipal").classList.add("esconder");
+            document.getElementById("telaSeries").classList.remove("esconder");
+        }
+        function voltarMenu(){
+            document.getElementById("telaTvAoVivo").classList.add("esconder");
+            document.getElementById("telaFilmes").classList.add("esconder");
+            document.getElementById("telaSeries").classList.add("esconder");
+            document.getElementById("telaPrincipal").classList.remove("esconder");
+        }
+        function sair(){
+            document.getElementById("telaPrincipal").classList.add("esconder");
+            document.getElementById("telaInicial").classList.remove("esconder");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JB IPTV</title>
+    <style>
+        :root {
+            --bg: #070707;
+            --bgCard: #171717;
+            --bgSidebar: #111111;
+            --texto: #ffffff;
+            --textoSecundario: #bbbbbb;
+            --destaque: #e50914;
+            --borda: #272727;
+            --raio:16px;
+        }
+        * {
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: 'Segoe UI', Roboto, Arial, sans‑serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--texto);
+            padding:14px;
+        }
+        h1 {
+            text-align:center;
+            margin:16px 0;
+            font-size:clamp(24px,5vw,34px);
+        }
+        h2 {
+            margin:14px 0;
+            font-size:clamp(20px,4vw,26px);
+        }
+        h3 {
+            margin:12px 0;
+            font-size:clamp(16px,3vw,20px);
+            color:var(--textoSecundario);
+        }
+        input, textarea {
+            width:100%;
+            padding:14px;
+            margin:10px 0;
+            font-size:16px;
+            background-color:var(--bgCard);
+            color:white;
+            border:1px solid var(--borda);
+            border-radius:var(--raio);
+        }
+        textarea{
+            min-height:160px;
+            resize:vertical;
+        }
+        .botaoPrincipal {
+            width:100%;
+            padding:16px;
+            background-color:var(--destaque);
+            color:white;
+            border:none;
+            font-size:19px;
+            margin-top:14px;
+            border-radius:var(--raio);
+            font-weight:bold;
+        }
+        .botaoPrincipal:active {
+            transform:scale(0.97);
+        }
+        .caixaSeparada {
+            background-color:var(--bgCard);
+            padding:18px;
+            border-radius:var(--raio);
+            margin:22px 0;
+        }
+        #statusMessage {
+            margin-top:16px;
+            text-align:center;
+            font-size:17px;
+        }
+        .gridMenuPrincipal {
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+            gap:18px;
+            margin-top:35px;
+        }
+        .cartaoMenuPrincipal {
+            background: linear-gradient(145deg,#1f1f1f,#121212);
+            padding:40px 10px;
+            border-radius:22px;
+            text-align:center;
+            font-size:20px;
+            box-shadow:0 6px 16px rgba(255,255,255,0.05);
+        }
+        .layoutDuasColunas {
+            display:flex;
+            gap:14px;
+            height:60vh;
+            margin-top:22px;
+        }
+        .menuLadoEsquerdo {
+            width:32%;
+            overflow-y:auto;
+            background-color:var(--bgSidebar);
+            border-radius:var(--raio);
+            padding:12px;
+        }
+        .conteudoLadoDireito {
+            width:68%;
+            overflow-y:auto;
+            background-color:#0a0a0a;
+            border-radius:var(--raio);
+            padding:14px;
+        }
+        @media (max-width:750px) {
+            .layoutDuasColunas {
+                flex-direction:column;
+                height:auto;
+            }
+            .menuLadoEsquerdo, .conteudoLadoDireito {
+                width:100%;
+                height:32vh;
+            }
+        }
+        .itemCategoria {
+            padding:15px;
+            margin:9px 0;
+            background-color:var(--bgCard);
+            border-radius:10px;
+            cursor:pointer;
+        }
+        .itemCategoria.selecionado {
+            background-color:var(--destaque);
+        }
+        .gridConteudo {
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px,1fr));
+            gap:14px;
+            margin-top:16px;
+        }
+        .cartaoItem {
+            background-color:var(--bgCard);
+            border-radius:var(--raio);
+            overflow:hidden;
+            text-align:center;
+            padding-bottom:12px;
+            cursor:pointer;
+        }
+        .imagemFake {
+            width:100%;
+            height:150px;
+            background-color:#252525;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:45px;
+        }
+        .tituloItem {
+            padding:7px 5px;
+            font-size:14px;
+        }
+        .playerContainer{
+            width:100%;
+            margin-top:20px;
+        }
+        video{
+            width:100%;
+            border-radius:var(--raio);
+        }
+        .esconder {
+            display:none;
+        }
+    </style>
+</head>
+<body>
+    <div id="loginScreen">
+        <h1>JB IPTV</h1>
+        <div class="caixaSeparada">
+            <h3>📋 OPÇÃO 1: COLE TODO O CONTEÚDO DA LISTA M3U (MAIS CONFIÁVEL, SEM CORS!)</h3>
+            <textarea id="m3uTextarea" placeholder="#EXTM3U
+#EXTINF:-1,Canal Teste
+http://link-do-stream"></textarea>
+        </div>
+        <div class="caixaSeparada">
+            <h3>🔐 OPÇÃO 2: XTREAM CODES</h3>
+            <input type="text" id="xtreamUserInput" placeholder="Usuário Xtream Codes">
+            <input type="text" id="xtreamPassInput" placeholder="Senha Xtream Codes">
+            <input type="text" id="xtreamServerInput" placeholder="URL do servidor Xtream (ex: http://servidor.com:porta)">
+        </div>
+        <button class="botaoPrincipal" onclick="loadPlaylist()">Carregar minha lista</button>
+        <div id="statusMessage"></div>
+    </div>
+
+    <div id="mainMenuScreen" class="esconder">
+        <h1>JB IPTV</h1>
+        <h2>MENU PRINCIPAL</h2>
+        <div class="gridMenuPrincipal">
+            <div class="cartaoMenuPrincipal" onclick="openLiveTv()">📺<br>TV AO VIVO</div>
+            <div class="cartaoMenuPrincipal" onclick="openMovies()">🎬<br>FILMES</div>
+            <div class="cartaoMenuPrincipal" onclick="openSeries()">📽️<br>SÉRIES</div>
+            <div class="cartaoMenuPrincipal" onclick="logout()">🚪<br>Sair</div>
+        </div>
+    </div>
+
+    <div id="liveTvScreen" class="esconder">
+        <h1>TV AO VIVO</h1>
+        <button class="botaoPrincipal" onclick="backToMainMenu()">⬅️ Voltar ao menu principal</button>
+        <div class="layoutDuasColunas">
+            <div class="menuLadoEsquerdo" id="leftMenuPanel"></div>
+            <div class="conteudoLadoDireito" id="contentArea"></div>
+        </div>
+        <div class="playerContainer">
+            <video id="mainVideoPlayer" controls></video>
+        </div>
+    </div>
+
+    <div id="moviesScreen" class="esconder">
+        <h1>FILMES</h1>
+        <button class="botaoPrincipal" onclick="backToMainMenu()">⬅️ Voltar ao menu principal</button>
+        <div class="gridConteudo" id="moviesArea"></div>
+    </div>
+
+    <div id="seriesScreen" class="esconder">
+        <h1>SÉRIES</h1>
+        <button class="botaoPrincipal" onclick="backToMainMenu()">⬅️ Voltar ao menu principal</button>
+        <div class="gridConteudo" id="seriesArea"></div>
+    </div>
+
+    <script>
+        let fullPlaylist = [];
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+        async function loadPlaylist(){
+            const statusMsg = document.getElementById("statusMessage");
+            const m3uTextoCompleto = document.getElementById("m3uTextarea").value.trim();
+            const username = document.getElementById("xtreamUserInput").value.trim();
+            const password = document.getElementById("xtreamPassInput").value.trim();
+            const serverUrl = document.getElementById("xtreamServerInput").value.trim();
+            if(m3uTextoCompleto){
+                fullPlaylist = parseM3U(m3uTextoCompleto);
+                statusMsg.innerText = "✅ Lista M3U carregada! Total: "+fullPlaylist.length+" canais!";
+                document.getElementById("loginScreen").classList.add("esconder");
+                document.getElementById("mainMenuScreen").classList.remove("esconder");
+            }else if(username && password && serverUrl){
+                statusMsg.innerText = "🔃 Tentando baixar lista Xtream...";
+                try{
+                    const m3uLink = serverUrl + "/get.php?username=" + username + "&password=" + password + "&type=m3u";
+                    const response = await fetch(m3uLink);
+                    if(!response.ok) throw new Error("Servidor retornou erro!");
+                    const m3uText = await response.text();
+                    fullPlaylist = parseM3U(m3uText);
+                    statusMsg.innerText = "✅ Lista Xtream carregada! Total: "+fullPlaylist.length+" canais!";
+                    document.getElementById("loginScreen").classList.add("esconder");
+                    document.getElementById("mainMenuScreen").classList.remove("esconder");
+                }catch(error){
+                    statusMsg.innerText = "⚠️ Erro: "+error.message+" ! Use a opção 1, copie e cole o texto completo da lista!";
+                }
+            }else{
+                statusMsg.innerText = "⚠️ Escolha uma das duas opções!";
+            }
+        }
+        function parseM3U(text){
+            const items = [];
+            const lines = text.split("\n");
+            let currentName = "";
+            for(const line of lines){
+                if(line.startsWith("#EXTINF:")){
+                    const splitComma = line.split(",");
+                    currentName = splitComma.length >=2 ? splitComma.slice(1).join(",").trim() : "Canal sem nome";
+                }else if(line.startsWith("http")){
+                    items.push({name: currentName, streamUrl: line.trim()});
+                }
+            }
+            return items;
+        }
+        function openLiveTv(){
+            document.getElementById("mainMenuScreen").classList.add("esconder");
+            document.getElementById("liveTvScreen").classList.remove("esconder");
+            const leftPanel = document.getElementById("leftMenuPanel");
+            leftPanel.innerHTML = `<div class="itemCategoria selecionado" onclick="showAllChannels()">TODOS OS CANAIS</div>`;
+            showAllChannels();
+        }
+        function showAllChannels(){
+            const area = document.getElementById("contentArea");
+            if(fullPlaylist.length === 0){
+                area.innerHTML = "<h3>Nenhum canal carregado!</h3>";
+                return;
+            }
+            let html = `<h3>TODOS OS CANAIS</h3><div class="gridConteudo">`;
+            for(const channel of fullPlaylist){
+                html += `<div class="cartaoItem" onclick="playStream('${escapeHtml(channel.streamUrl)}')">
+                    <div class="imagemFake">📺</div>
+                    <div class="tituloItem">${escapeHtml(channel.name)}</div>
+                </div>`;
+            }
+            html += `</div>`;
+            area.innerHTML = html;
+        }
+        function playStream(streamLink){
+            const player = document.getElementById("mainVideoPlayer");
+            player.src = streamLink;
+            player.play().catch(function(){
+                alert("⚠️ Clique no botão PLAY dentro do player!");
+            });
+        }
+        function openMovies(){
+            document.getElementById("mainMenuScreen").classList.add("esconder");
+            document.getElementById("moviesScreen").classList.remove("esconder");
+        }
+        function openSeries(){
+            document.getElementById("mainMenuScreen").classList.add("esconder");
+            document.getElementById("seriesScreen").classList.remove("esconder");
+        }
+        function backToMainMenu(){
+            document.getElementById("liveTvScreen").classList.add("esconder");
+            document.getElementById("moviesScreen").classList.add("esconder");
+            document.getElementById("seriesScreen").classList.add("esconder");
+            document.getElementById("mainMenuScreen").classList.remove("esconder");
+        }
+        function logout(){
+            document.getElementById("mainMenuScreen").classList.add("esconder");
+            document.getElementById("loginScreen").classList.remove("esconder");
+        }
+    </script>
+</body>
+</html>

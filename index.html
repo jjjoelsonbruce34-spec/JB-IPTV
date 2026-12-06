@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JB IPTV</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 20px;
+        }
+        h1, h2, h3 {
+            text-align: center;
+            margin: 25px 0;
+        }
+        input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 16px;
+            background-color: #1a1a1a;
+            color: white;
+            border: 1px solid #333333;
+            border-radius: 6px;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #252525;
+            color: white;
+            border: none;
+            font-size: 18px;
+            margin-top: 10px;
+            border-radius: 6px;
+        }
+        #mensagem {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+        .menu {
+            margin-top:40px;
+        }
+        .esconder {
+            display:none;
+        }
+    </style>
+</head>
+<body>
+    <!-- TELA INICIAL -->
+    <div id="telaInicial">
+        <h1>JB IPTV</h1>
+        <h3>Digite seus dados abaixo</h3>
+
+        <input type="text" id="linkM3U" placeholder="Cole a URL da lista M3U">
+        <input type="text" id="xtreamUsuario" placeholder="Usuário Xtream Codes">
+        <input type="text" id="xtreamSenha" placeholder="Senha Xtream Codes">
+        <input type="text" id="xtreamUrl" placeholder="URL do servidor Xtream">
+
+        <button onclick="carregarLista()">Carregar minha lista</button>
+        <div id="mensagem"></div>
+    </div>
+
+    <!-- TELA PRINCIPAL DEPOIS DE LOGAR -->
+    <div id="telaPrincipal" class="esconder">
+        <h1>JB IPTV</h1>
+        <h2>MENU PRINCIPAL</h2>
+        <div class="menu">
+            <button onclick="abrirTvAoVivo()">📺 TV AO VIVO</button>
+            <button onclick="abrirFilmes()">🎬 FILMES</button>
+            <button onclick="abrirSeries()">📽️ SÉRIES</button>
+            <button onclick="sair()">🚪 Sair</button>
+        </div>
+    </div>
+
+    <script>
+        function carregarLista(){
+            const msg = document.getElementById("mensagem");
+            const linkM3U = document.getElementById("linkM3U").value.trim();
+            const usuario = document.getElementById("xtreamUsuario").value.trim();
+            const senha = document.getElementById("xtreamSenha").value.trim();
+            const urlXtream = document.getElementById("xtreamUrl").value.trim();
+
+            if(linkM3U || (usuario && senha && urlXtream)){
+                msg.innerText = "✅ Entrando...";
+                document.getElementById("telaInicial").classList.add("esconder");
+                document.getElementById("telaPrincipal").classList.remove("esconder");
+            }else{
+                msg.innerText = "❌ Preencha pelo menos a lista M3U ou todos os dados do Xtream Codes!";
+            }
+        }
+
+        function abrirTvAoVivo(){
+            window.location.hash = "#tvaovivo";
+        }
+        function abrirFilmes(){
+            window.location.hash = "#filmes";
+        }
+        function abrirSeries(){
+            window.location.hash = "#series";
+        }
+        function sair(){
+            document.getElementById("telaPrincipal").classList.add("esconder");
+            document.getElementById("telaInicial").classList.remove("esconder");
+        }
+    </script>
+</body>
+</html>

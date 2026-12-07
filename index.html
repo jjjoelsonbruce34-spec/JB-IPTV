@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBM IPTV</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #000; color: #fff; min-height: 100vh; }
+        .hidden { display: none !important; }
+
+        .login-screen {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; padding: 20px;
+        }
+        .logo { font-size: 2.5rem; font-weight: bold; margin-bottom: 5px; text-align: center; }
+        .logo-sub { font-size: 1.2rem; opacity: 0.7; margin-bottom: 40px; text-align: center; }
+        .container { display: flex; gap: 30px; max-width: 900px; width: 100%; flex-wrap: wrap; justify-content: center; }
+        .card { flex: 1; min-width: 300px; background: #111; border: 1px solid #333; border-radius: 10px; padding: 25px; }
+        .card h2 { text-align: center; margin-bottom: 20px; font-size: 1.1rem; }
+        input, textarea {
+            width: 100%; background: #222; border: 1px solid #444; color: #fff;
+            padding: 12px; margin-bottom: 12px; border-radius: 5px; font-size: 0.95rem;
+        }
+        textarea { height: 150px; resize: none; }
+        button {
+            width: 100%; background: #fff; color: #000; border: none;
+            padding: 12px; font-size: 1rem; font-weight: bold; border-radius: 5px; cursor: pointer;
+        }
+        button:hover { background: #ccc; }
+        .aviso { font-size: 0.8rem; opacity: 0.5; margin-top: 10px; text-align: center; line-height: 1.4; }
+
+        .top-nav {
+            display: flex; padding: 12px 20px; border-bottom: 1px solid #333; align-items: center;
+            position: sticky; top: 0; background: #000; flex-wrap: wrap;
+        }
+        .back-btn { margin-right: 15px; cursor: pointer; font-size: 1.2rem; }
+        .title { font-size: 1.2rem; font-weight: bold; margin-right: 30px; }
+        .tab { padding: 8px 15px; cursor: pointer; border-bottom: 2px solid transparent; }
+        .tab.active { border-bottom-color: #fff; font-weight: bold; }
+
+        .two-col { display: flex; height: calc(100vh - 55px); }
+        .sidebar { width: 220px; background: #0a0a0a; border-right: 1px solid #333; overflow-y: auto; }
+        .content { flex: 1; padding: 15px; overflow-y: auto; }
+        .cat { padding: 12px 15px; cursor: pointer; border-left: 3px solid transparent; }
+        .cat:hover { background: #1a1a1a; }
+        .cat.active { background: #222; border-left-color: #fff; font-weight: bold; }
+        .channel { padding: 10px 15px; border-bottom: 1px solid #222; cursor: pointer; }
+        .channel:hover { background: #1a1a1a; }
+        .empty { text-align: center; padding: 40px; opacity: 0.4; }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen" class="login-screen">
+        <div class="logo">★ JBM IPTV</div>
+        <div class="logo-sub">Seu reprodutor de confiança</div>
+        
+        <div class="container">
+            <div class="card">
+                <h2>🔌 Xtream Codes</h2>
+                <input type="text" id="servidor" placeholder="Servidor">
+                <input type="text" id="usuario" placeholder="Usuário">
+                <input type="password" id="senha" placeholder="Senha">
+                <button onclick="gerarLink()">Gerar Link da Lista</button>
+                <div class="aviso">Vai aparecer um link — copie, abra no navegador, copie o texto inteiro e cole ao lado!</div>
+            </div>
+
+            <div class="card">
+                <h2>📄 Lista M3U</h2>
+                <textarea id="textoM3U" placeholder="Cole aqui o texto completo da lista...&#10;&#10;Deve começar com: #EXTM3U"></textarea>
+                <button onclick="carregar()">Carregar Lista</button>
+                <div class="aviso">⚠️ Não cole o link! Cole o texto inteiro que aparece quando você abre o link!</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainScreen" class="hidden">
+        <div class="top-nav">
+            <span class="back-btn" onclick="sair()">←</span>
+            <span class="title">JBM IPTV</span>
+            <span class="tab active" onclick="trocarAba('tv')">TV ao Vivo</span>
+            <span class="tab" onclick="trocarAba('filmes')">Filmes</span>
+            <span class="tab" onclick="trocarAba('series')">Séries</span>
+        </div>
+
+        <div id="aba-tv" class="two-col">
+            <div class="sidebar">
+                <div class="cat active" onclick="filtrarTodos()">📺 Todos os Canais</div>
+            </div>
+            <div class="content" id="areaCanais">
+                <div class="empty">Nenhum canal carregado ainda</div>
+            </div>
+        </div>
+
+        <div id="aba-filmes" class="two-col hidden">
+            <div class="sidebar">
+                <div class="cat active">🎬 Todos os Filmes</div>
+                <div class="cat">Lançamentos</div>
+                <div class="cat">Ação</div>
+                <div class="cat">Comédia</div>
+                <div class="cat">Drama</div>
+                <div class="cat">Ficção</div>
+                <div class="cat">Terror</div>
+            </div>
+            <div class="content">
+                <div class="empty">Carregue sua lista primeiro</div>
+            </div>
+        </div>
+
+        <div id="aba-series" class="two-col hidden">
+            <div class="sidebar">
+                <div class="cat active">🎭 Todas as Séries</div>
+                <div class="cat">Populares</div>
+                <div class="cat">Novas</div>
+                <div class="cat">Drama</div>
+                <div class="cat">Comédia</div>
+                <div class="cat">Ação</div>
+            </div>
+            <div class="content">
+                <div class="empty">Carregue sua lista primeiro</div>
+            </div>
+        </div>
+    </div>
+
+<script>
+let canais = [];
+
+function gerarLink() {
+    const s = document.getElementById('servidor').value.trim();
+    const u = document.getElementById('usuario').value.trim();
+    const p = document.getElementById('senha').value.trim();
+    if (!s || !u || !p) { 
+        alert('⚠️ Preencha todos os campos!'); 
+        return; 
+    }
+    const link = s + '/get.php?username=' + u + '&password=' + p + '&type=m3u_plus';
+    alert('✅ Copie esse link, abra em uma NOVA ABA, copie TODO o texto que aparece, e cole na caixa "Lista M3U" ao lado:\n\n' + link);
+}
+
+function carregar() {
+    const texto = document.getElementById('textoM3U').value;
+    if (!texto.trim()) { 
+        alert('⚠️ Cole o texto da lista primeiro!'); 
+        return; 
+    }
+    if (!texto.includes('#EXTM3U')) { 
+        alert('❌ Texto inválido! A lista deve começar com #EXTM3U'); 
+        return; 
+    }
+    
+    canais = [];
+    const linhas = texto.split('\n');
+    let nome = '';
+    
+    for (let i = 0; i < linhas.length; i++) {
+        const l = linhas[i].trim();
+        if (l.startsWith('#EXTINF')) {
+            const virgula = l.lastIndexOf(',');
+            nome = virgula > -1 ? l.substring(virgula + 1).trim() : 'Canal';
+        } else if (l && !l.startsWith('#')) {
+            canais.push({ nome: nome, url: l });
+            nome = '';
+        }
+    }
+    
+    if (canais.length === 0) { 
+        alert('❌ Não foi possível ler os canais. Verifique se copiou tudo corretamente.'); 
+        return; 
+    }
+    
+    alert('✅ ' + canais.length + ' canais carregados com sucesso!');
+    mostrarTelaPrincipal();
+    renderizarCanais();
+}
+
+function mostrarTelaPrincipal() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainScreen').classList.remove('hidden');
+}
+
+function sair() {
+    if (confirm('Deseja sair?')) {
+        document.getElementById('mainScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('textoM3U').value = '';
+        canais = [];
+    }
+}
+
+function trocarAba(nome) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelectorAll('.two-col').forEach(a => a.classList.add('hidden'));
+    document.getElementById('aba-' + nome).classList.remove('hidden');
+}
+
+function renderizarCanais() {
+    const div = document.getElementById('areaCanais');
+    div.innerHTML = '';
+    canais.forEach((c, i) => {
+        div.innerHTML += '<div class="channel" onclick="abrirCanal(' + i + ')">' +
+            (i + 1) + '. ' + c.nome +
+            '<span style="font-size:0.7rem;opacity:0.4;float:right">Clique para copiar link</span>' +
+            '</div>';
+    });
+}
+
+function abrirCanal(i) {
+    window.prompt('Copie esse link e abra no VLC ou outro player:', canais[i].url);
+}
+</script>
+</body>
+</html>
